@@ -10,8 +10,8 @@ app.use(express.json());
 
 // Mock user database
 const users = [
-  { id: 1, username: 'alex', password: '123', role: 'admin' },
-  { id: 2, username: 'sara', password: '123', role: 'user' }
+  { id: 1, username: 'farhan', password: '1234', role: 'admin' },
+  { id: 2, username: 'azhan', password: '1234', role: 'user' }
 ];
 
 // Verify the JWT token from the Authorization header
