@@ -1,0 +1,29 @@
+{
+  "name": "restapi",
+  "version": "1.0.0",
+  "description": "Rest API , JWT and RBCA",
+  "keywords": [
+    "Assignment",
+    "REST",
+    "API"
+  ],
+  "homepage": "https://github.com/farhan-20574/Assignments#readme",
+  "bugs": {
+    "url": "https://github.com/farhan-20574/Assignments/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farhan-20574/Assignments.git"
+  },
+  "license": "ISC",
+  "author": "Farhan Musharraf",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
