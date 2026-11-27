@@ -1,11 +1,16 @@
 require('dotenv').config();
 const express = require('express');
 const jwt = require('jsonwebtoken');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const SECRET_KEY = process.env.JWT_SECRET;
+
 // Middleware to parse incoming JSON request bodies
 app.use(express.json());
+
+
 
 // Basic GET route
 app.get('/', (req, res) => {
