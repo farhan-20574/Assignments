@@ -3,65 +3,76 @@ const jwt = require('jsonwebtoken');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-
-// Middleware to parse incoming JSON request bodies
-app.use(express.json());
-
 const SECRET_KEY = process.env.JWT_SECRET;
 
-// 1. Generate a Token (e.g., inside a login route)
-app.post('/login', (req, res) => {
-  // Replace this with real user database validation
-  const user = { id: 1, username: 'alex' };
+// Parse incoming JSON payloads
+app.use(express.json());
 
-  // Sign token with payload, secret, and expiration
-  const token = jwt.sign(user, SECRET_KEY, { expiresIn: '1h' });
+// Mock user database
+const users = [
+  { id: 1, username: 'alex', password: '123', role: 'admin' },
+  { id: 2, username: 'sara', password: '123', role: 'user' }
+];
 
-  res.json({ token });
-});
-
-// 2. Middleware to Verify Token
+// Verify the JWT token from the Authorization header
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
-  // Extract token from "Bearer <token>"
   const token = authHeader && authHeader.split(' ')[1];
 
-  if (!token) return res.sendStatus(401); // Unauthorized
+  if (!token) {
+    return res.status(401).json({ message: 'Access denied: No token provided' });
+  }
 
   jwt.verify(token, SECRET_KEY, (err, decodedUser) => {
-    if (err) return res.sendStatus(403); // Forbidden (invalid or expired)
+    if (err) {
+      return res.status(403).json({ message: 'Access denied: Invalid or expired token' });
+    }
     req.user = decodedUser;
     next();
   });
 }
 
-// 3. Protected Route
-app.get('/profile', authenticateToken, (req, res) => {
-  res.json({ message: 'Access granted', user: req.user });
-});
+// Check if the logged-in user has an allowed role
+function authorizeRoles(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ message: 'Access denied: Insufficient permissions' });
+    }
+    next();
+  };
+}
 
-
-// Basic GET route
+// Public health-check route
 app.get('/', (req, res) => {
   res.send('Server is running!');
 });
 
-// Example JSON API route
-app.get('/api/status', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date() });
+// Authenticate credentials and return a signed JWT
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
+  const user = users.find((u) => u.username === username && u.password === password);
+
+  if (!user) {
+    return res.status(401).json({ message: 'Invalid username or password' });
+  }
+
+  const payload = { id: user.id, username: user.username, role: user.role };
+  const token = jwt.sign(payload, SECRET_KEY, { expiresIn: '1h' });
+
+  res.json({ token, role: user.role });
 });
 
-// Example POST route
-app.post('/api/data', (req, res) => {
-  const receivedData = req.body;
-  res.status(201).json({
-    message: 'Data received successfully',
-    data: receivedData
-  });
+// Protected route accessible by any authenticated user
+app.get('/profile', authenticateToken, (req, res) => {
+  res.json({ message: 'Welcome to your profile', user: req.user });
 });
 
-// Start listening for requests
+// Protected route restricted to admin users only
+app.get('/admin', authenticateToken, authorizeRoles('admin'), (req, res) => {
+  res.json({ message: 'Welcome to the Admin Dashboard', user: req.user });
+});
+
+// Start the Express server
 app.listen(PORT, () => {
   console.log(`Server listening at http://localhost:${PORT}`);
 });
